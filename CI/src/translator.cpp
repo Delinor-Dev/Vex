@@ -11,7 +11,7 @@ valid["load"] = 3;
 valid["delete"] = 2;
 valid["list"] = 0;
 valid["info"] = 2;
-
+valid["log"] = 1;
 current = nullptr;
 
 }
@@ -19,10 +19,7 @@ current = nullptr;
 int Parser::getTokens(std::string line) 
 {
     command.clear();
-    if (line.find('(') == std::string::npos || line.find(')') == std::string::npos) {
-        return 1;
-    } 
-
+    if (line.find('(') != std::string::npos || line.find(')') != std::string::npos) {
     std::string buffer;
     int c{0};
     for (auto elem : line){
@@ -39,13 +36,67 @@ int Parser::getTokens(std::string line)
             c++; //отсылочка)
             buffer.clear();
         }
-
+        else if (elem == '!' && c == 1) {
+            auto x = vars.find(buffer);
+            auto xi = ivars.find(buffer);
+            if (x == vars.end() && xi == ivars.end()) {
+                return 3;
+            }
+            else {
+                if (x == vars.end()) {
+                    buffer = xi->second;
+                } else {
+                    buffer = x->second;
+                }
+            }
+            command.push_back(buffer);
+            buffer.clear();
+            c = 0;
+        }
+        else if (elem == '!' && c != 1) {
+            c++; //отсылочка)
+            buffer.clear();
+        }
         else {
             buffer += elem;
         }
 
     }
+    return 0;}
+    else if (line.find('{') != std::string::npos || line.find('}') != std::string::npos) {
+    std::string name;
+    std::string val;
+    bool isint(false);
+    int c = 0;
+    for (auto& elem : line) {
+        if (c == 0 && elem != '{') {
+            name += elem;
+        }
+        else if (elem == '{') {
+            c++; // хеххехехехехе
+        }
+        else if (c == 1 && elem != '}') {
+            val += elem;
+        } 
+        else if (elem == '}') {
+            c++; // ;)
+        }
+        else if (c == 2 && elem == '!') {
+            isint = !isint;
+        }
+    }
+    if (isint) {
+        size_t pos = 0;
+        int num = std::stoi(val, &pos);
+        if (pos != val.length()) {
+            return 2;
+        }
+        ivars[name] = num;
+    }
+    else {vars[name] = val;}
     return 0;
+    }
+    return 1;
 }
 
 bool Parser::isValid() 
@@ -70,7 +121,12 @@ bool Parser::translate()
     int counter{0};
     while (std::getline(file, line)) {
         counter++;
-        getTokens(line);
+        int t = getTokens(line);
+        if (t == 2) {
+            std::cout << "Line: " << counter << "\nValue error! This is not int var!\n"; return false;
+        } else if (t == 3) {
+            std::cout << "Line: " << counter << "\nName error! Check that the var exists!\n"; return false;
+        }
         if (isValid()){
 
             if (!_do(counter, line)) {
@@ -89,7 +145,10 @@ bool Parser::translate()
 bool Parser::_do(int counter, std::string& line)
 {
 std::string current_command = command[0];
-
+if (current_command == "log") {
+    std::cout << command[1] << std::endl;
+    return true;
+}
 if (current_command == "project") {
 pr = true;
 current = std::make_unique<Project>("", "", command[1], command[2]);

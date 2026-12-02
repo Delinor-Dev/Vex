@@ -15,6 +15,8 @@ private:
 std::string VexPath;
 std::vector<std::string> command;
 std::unordered_map<std::string, int> valid;
+std::unordered_map<std::string, std::string> vars;
+std::unordered_map<std::string, int> ivars;
 int getTokens(std::string line);
 bool isValid();
 bool _do(int, std::string&);

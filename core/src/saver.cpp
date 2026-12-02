@@ -7,11 +7,14 @@ const    std::string& inpath,
 const    std::string& outpath,
 const    std::vector<std::string>& ignorelist)
 {
+    std::error_code ec;
     std::string zipname = name + "@" + version + ".zip";
     std::filesystem::path full = std::filesystem::path(outpath) / zipname;
     std::filesystem::remove(full);
     std::vector<std::pair<std::string, std::string>> files;
-
+    if (!std::filesystem::exists(inpath, ec) || !std::filesystem::is_directory(inpath, ec)) {
+        return false;
+    }
     for (const auto& entry : std::filesystem::recursive_directory_iterator(inpath)) {
         std::string path = std::filesystem::relative(entry.path(), inpath).generic_string();
         if (entry.is_regular_file() && std::find(ignorelist.begin(), ignorelist.end(), path) == ignorelist.end()) {
@@ -48,10 +51,14 @@ const    std::string& inpath,
 const    std::string& outpath,
 const    std::vector<std::string>& ignorelist,
 const    std::string& commit) {
+    std::error_code ec;
     std::string zipname = name + "@" + version + ".zip";
     std::filesystem::path full = std::filesystem::path(outpath) / zipname;
     std::filesystem::remove(full);
     std::vector<std::pair<std::string, std::string>> files;
+    if (!std::filesystem::exists(inpath, ec) || !std::filesystem::is_directory(inpath, ec)) {
+        return false;
+    }
     std::filesystem::path meta = std::filesystem::path(inpath) / "metaVex.txt";
     std::ofstream outFile(meta);
     outFile << commit;

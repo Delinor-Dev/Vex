@@ -13,12 +13,12 @@ valid["list"] = 0;
 valid["info"] = 2;
 valid["log"] = 1;
 current = nullptr;
-
 }
 
 int Parser::getTokens(std::string line) 
 {
     command.clear();
+    bool replaced{false};
     if (line.find('(') != std::string::npos || line.find(')') != std::string::npos) {
     std::string buffer;
     int c{0};
@@ -40,14 +40,16 @@ int Parser::getTokens(std::string line)
             auto x = vars.find(buffer);
             auto xi = ivars.find(buffer);
             if (x == vars.end() && xi == ivars.end()) {
+                temp = std::make_unique<std::string>(buffer);
                 return 3;
             }
             else {
                 if (x == vars.end()) {
-                    buffer = xi->second;
+                    buffer = std::to_string(xi->second);
                 } else {
                     buffer = x->second;
                 }
+                replaced = true;
             }
             command.push_back(buffer);
             buffer.clear();
@@ -68,6 +70,7 @@ int Parser::getTokens(std::string line)
     std::string val;
     bool isint(false);
     int c = 0;
+    int cfact{0};
     for (auto& elem : line) {
         if (c == 0 && elem != '{') {
             name += elem;
@@ -75,11 +78,31 @@ int Parser::getTokens(std::string line)
         else if (elem == '{') {
             c++; // хеххехехехехе
         }
-        else if (c == 1 && elem != '}') {
+        else if (c == 1 && elem != '}' && elem != '!') {
             val += elem;
         } 
         else if (elem == '}') {
             c++; // ;)
+        }
+        else if (elem == '!' && cfact == 1 && !replaced) {
+            auto x = vars.find(val);
+            auto xi = ivars.find(val);
+            if (x == vars.end() && xi == ivars.end()) {
+                temp = std::make_unique<std::string>(val);
+                return 3;
+            }
+            else {
+                if (x == vars.end()) {
+                    val = std::to_string(xi->second);
+                } else {
+                    val = x->second;
+                }
+                replaced = true;
+            }
+        }
+        else if (elem == '!' && cfact != 1 && c < 2) {
+            cfact++; 
+            val.clear();
         }
         else if (c == 2 && elem == '!') {
             isint = !isint;
@@ -123,9 +146,9 @@ bool Parser::translate()
         counter++;
         int t = getTokens(line);
         if (t == 2) {
-            std::cout << "Line: " << counter << "\nValue error! This is not int var!\n"; return false;
+            std::cout << "Line: " << counter << "\nValue error! "<< "This var is not int.\n"; return false;
         } else if (t == 3) {
-            std::cout << "Line: " << counter << "\nName error! Check that the var exists!\n"; return false;
+            std::cout << "Line: " << counter << "\nName error! Check that the var '" << *temp << "' exists!\n"; return false;
         }
         if (isValid()){
 
@@ -138,7 +161,6 @@ bool Parser::translate()
         else if (!isValid() && !command.empty()) {file.close(); std::cout << "Line " << counter << ":\nUnknown command: \"" << line << "\".\nPlease check syntax rules at https://github.com/Delinor-Dev/Vex/blob/main/README.md#infovex\n"; return false;}
     }
     file.close();
-    std::cout << "Success!\n";
     return true;
 }
  

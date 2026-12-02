@@ -21,4 +21,5 @@ int getTokens(std::string line);
 bool isValid();
 bool _do(int, std::string&);
 bool pr{false};
+std::unique_ptr<std::string> temp;
 };

@@ -1,4 +1,4 @@
-#include "api/include/translator.hpp"
+#include "interface/include/translator.hpp"
 
 int main(){
 Parser parser("./info.vex");

@@ -1,1 +1,1 @@
-g++ main.cpp core/src/loader.cpp core/src/miniz.c core/src/saver.cpp core/src/scanner.cpp api/src/cooperation.cpp api/src/translator.cpp -o Vex -O3 -static -std=c++17 && echo "Success!"
+g++ main.cpp core/src/loader.cpp core/src/miniz.c core/src/saver.cpp core/src/scanner.cpp interface/src/cooperation.cpp interface/src/translator.cpp -o Vex -O3 -static -std=c++17 && echo "Success!"
